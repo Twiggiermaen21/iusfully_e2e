@@ -5,6 +5,8 @@ import { loginData } from '../test-data/login.data';
 const LOGIN_URL = 'https://iusfully.pl/login';
 
 test.describe('Login', () => {
+    
+    test.use({ storageState: { cookies: [], origins: [] } });
 
     test.beforeEach(async ({ page }) => {
         await page.goto(LOGIN_URL);

@@ -12,10 +12,10 @@ export async function submitLoginForm(
     credentials: LoginCredentials = {},
 ): Promise<void> {
     if (credentials.email !== undefined) {
-        await page.getByRole('textbox', { name: 'E-mail' }).fill(credentials.email);
+        await page.getByRole('textbox', { name: 'E-mail', exact: true }).fill(credentials.email);
     }
     if (credentials.password !== undefined) {
-        const passwordInput = page.getByRole('textbox', { name: 'Hasło' });
+        const passwordInput = page.getByRole('textbox', { name: 'Hasło', exact: true });
         await passwordInput.fill(credentials.password);
         if (credentials.submitWithEnter) {
             await passwordInput.press('Enter');

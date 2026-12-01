@@ -9,6 +9,14 @@ async function updateProfile(page: Page, firstName: string, lastName: string): P
     await page.getByRole('button', { name: 'Zapisz zmiany' }).click();
 }
 
+/** Logs in as the given user and navigates to the settings page. */
+async function loginAndOpenSettings(page: Page, email: string, password: string): Promise<void> {
+    await page.goto('/login');
+    await submitLoginForm(page, { email, password });
+    await expect(page.locator('h1')).toContainText('Pulpit');
+    await page.goto('/ustawienia');
+}
+
 /** Fills the password change form in settings and confirms logout. */
 async function changePassword(
     page: Page,
@@ -21,48 +29,54 @@ async function changePassword(
     await page.getByRole('textbox', { name: 'Powtórz nowe hasło' }).fill(newPassword);
     await page.getByRole('button', { name: 'Zmień hasło' }).click();
     await page.getByRole('button', { name: 'Zmień i wyloguj' }).click();
+    await page.waitForURL('**/login');
 }
 
 test.describe('Settings', () => {
-    test.beforeEach(async ({ page }) => {
-        // Arrange — open settings page before each test
-        await page.goto('/ustawienia');
-    });
+    test.describe.serial('Profile', () => {
+        test.beforeEach(async ({ page }) => {
+            // Arrange — open settings page before each profile test
+            await page.goto('/ustawienia');
+        });
 
-    test('updates profile name and displays updated name in sidebar', async ({ page }) => {
-        // Arrange
-        const firstName = 'Kacper123';
-        const lastName = 'Pudelko123';
+        test('updates profile name and displays updated name in sidebar', async ({ page }) => {
+            // Arrange
+            const firstName = 'Kacper123';
+            const lastName = 'Pudelko123';
 
-        // Act
-        await updateProfile(page, firstName, lastName);
+            // Act
+            await updateProfile(page, firstName, lastName);
 
-        // Assert
-        await expect(page.locator('#profile-submit-reason')).toContainText(
-            'Zmień imię lub nazwisko, aby zapisać.',
-        );
-        await page.getByRole('button', { name: 'Pulpit' }).click();
-        await expect(page.locator('#app-sidebar')).toContainText(`${firstName} ${lastName}`);
-    });
+            // Assert
+            await expect(page.locator('#profile-submit-reason')).toContainText(
+                'Zmień imię lub nazwisko, aby zapisać.',
+            );
+            await page.getByRole('button', { name: 'Pulpit' }).click();
+            await expect(page.locator('#app-sidebar')).toContainText(`${firstName} ${lastName}`);
+        });
 
-    test('updates profile name back to original values', async ({ page }) => {
-        // Arrange
-        const firstName = 'Kacper';
-        const lastName = 'Pudelko';
+        test('updates profile name back to original values', async ({ page }) => {
+            // Arrange
+            const firstName = 'Kacper';
+            const lastName = 'Pudelko';
 
-        // Act
-        await updateProfile(page, firstName, lastName);
+            // Act
+            await updateProfile(page, firstName, lastName);
 
-        // Assert
-        await expect(page.locator('#profile-submit-reason')).toContainText(
-            'Zmień imię lub nazwisko, aby zapisać.',
-        );
+            // Assert
+            await expect(page.locator('#profile-submit-reason')).toContainText(
+                'Zmień imię lub nazwisko, aby zapisać.',
+            );
+        });
     });
 
     test.describe.serial('Password reset', () => {
+        test.use({ storageState: { cookies: [], origins: [] } });
+
         test('changes password, logs out, and logs in with new password', async ({ page }) => {
             // Arrange
             const { email, currentPassword, newPassword } = loginData.passwordReset;
+            await loginAndOpenSettings(page, email, currentPassword);
 
             // Act
             await changePassword(page, currentPassword, newPassword);
@@ -75,6 +89,7 @@ test.describe('Settings', () => {
         test('restores original password and logs in using Enter key', async ({ page }) => {
             // Arrange
             const { email, currentPassword, newPassword } = loginData.passwordReset;
+            await loginAndOpenSettings(page, email, newPassword);
 
             // Act
             await changePassword(page, newPassword, currentPassword);
