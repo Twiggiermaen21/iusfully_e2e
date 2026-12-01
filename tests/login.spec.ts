@@ -25,6 +25,13 @@ async function submitLoginForm(
 }
 
 test.describe('Login', () => {
+    
+    test.beforeEach(async ({ page }) => {
+        // Navigate to the login page before all tests
+        await page.goto(LOGIN_URL);
+    });
+
+    
     test('logs in successfully with valid credentials (gmail)', async ({ page }) => {
         // Arrange
         const email = requireEnv('TEST_EMAIL_GMAIL');
@@ -32,7 +39,6 @@ test.describe('Login', () => {
       
 
         // Act
-        await page.goto(LOGIN_URL);
         await submitLoginForm(page, { email, password });
 
         // Assert
@@ -47,7 +53,6 @@ test.describe('Login', () => {
      
 
         // Act
-        await page.goto(LOGIN_URL);
         await submitLoginForm(page, { email, password });
 
         // Assert
@@ -59,7 +64,6 @@ test.describe('Login', () => {
         // Arrange
         const email = requireEnv('TEST_EMAIL_INVALID');
         const password = '01923013';
-        await page.goto(LOGIN_URL);
 
         // Act
         await submitLoginForm(page, { email, password });
@@ -71,7 +75,7 @@ test.describe('Login', () => {
     test('shows required field errors when email and password are empty', async ({ page }) => {
         // Arrange
         // Act
-        await page.goto(LOGIN_URL);
+    
         await submitLoginForm(page);
 
         // Assert
@@ -85,7 +89,6 @@ test.describe('Login', () => {
        
 
         // Act
-        await page.goto(LOGIN_URL);
         await submitLoginForm(page, { email: invalidEmail });
 
         // Assert
@@ -98,7 +101,6 @@ test.describe('Login', () => {
         
 
         // Act
-        await page.goto(LOGIN_URL);
         await submitLoginForm(page, { email: invalidEmail });
 
         // Assert
@@ -109,9 +111,7 @@ test.describe('Login', () => {
         // Arrange
         const invalidEmail = 'ksoadkasodkaod';
        
-
         // Act
-        await page.goto(LOGIN_URL);
         await submitLoginForm(page, { email: invalidEmail });
 
         // Assert
@@ -125,7 +125,6 @@ test.describe('Login', () => {
         
 
         // Act
-        await page.goto(LOGIN_URL);
         await submitLoginForm(page, { email, password: wrongPassword });
 
         // Assert
