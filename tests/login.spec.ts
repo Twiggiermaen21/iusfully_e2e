@@ -1,21 +1,8 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
+import { submitLoginForm } from '../helpers/auth';
 import { loginData } from '../test-data/login.data';
 
 const LOGIN_URL = 'https://iusfully.pl/login';
-
-/** Fills provided login fields and submits the login form. */
-async function submitLoginForm(
-    page: Page,
-    credentials: { email?: string; password?: string } = {},
-): Promise<void> {
-    if (credentials.email !== undefined) {
-        await page.getByRole('textbox', { name: 'E-mail' }).fill(credentials.email);
-    }
-    if (credentials.password !== undefined) {
-        await page.getByRole('textbox', { name: 'Hasło' }).fill(credentials.password);
-    }
-    await page.getByRole('button', { name: 'Zaloguj się' }).click();
-}
 
 test.describe('Login', () => {
 

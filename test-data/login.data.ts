@@ -15,6 +15,11 @@ export const loginData = {
         email: requireEnv('TEST_EMAIL_SPOKO'),
         password: requireEnv('TEST_PASSWORD'),
     },
+    passwordReset: {
+        email: requireEnv('TEST_EMAIL_GMAIL'),
+        currentPassword: requireEnv('TEST_PASSWORD'),
+        newPassword: requireEnv('TEST_NEW_PASSWORD'),
+    },
     unregisteredUser: {
         email: requireEnv('TEST_EMAIL_INVALID'),
         password: '01923013',
