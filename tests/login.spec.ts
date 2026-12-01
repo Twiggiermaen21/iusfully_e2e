@@ -1,6 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const LOGIN_URL = 'https://iusfully.pl/login';
 
 function requireEnv(name: string): string {
     const value = process.env[name];
@@ -28,7 +27,7 @@ test.describe('Login', () => {
     
     test.beforeEach(async ({ page }) => {
         // Navigate to the login page before all tests
-        await page.goto(LOGIN_URL);
+        await page.goto('/login');
     });
 
     
