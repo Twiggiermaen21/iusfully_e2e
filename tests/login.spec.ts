@@ -29,9 +29,10 @@ test.describe('Login', () => {
         // Arrange
         const email = requireEnv('TEST_EMAIL_GMAIL');
         const password = requireEnv('TEST_PASSWORD');
-        await page.goto(LOGIN_URL);
+      
 
         // Act
+        await page.goto(LOGIN_URL);
         await submitLoginForm(page, { email, password });
 
         // Assert
@@ -43,9 +44,10 @@ test.describe('Login', () => {
         // Arrange
         const email = requireEnv('TEST_EMAIL_SPOKO');
         const password = requireEnv('TEST_PASSWORD');
-        await page.goto(LOGIN_URL);
+     
 
         // Act
+        await page.goto(LOGIN_URL);
         await submitLoginForm(page, { email, password });
 
         // Assert
@@ -68,9 +70,8 @@ test.describe('Login', () => {
 
     test('shows required field errors when email and password are empty', async ({ page }) => {
         // Arrange
-        await page.goto(LOGIN_URL);
-
         // Act
+        await page.goto(LOGIN_URL);
         await submitLoginForm(page);
 
         // Assert
@@ -81,9 +82,10 @@ test.describe('Login', () => {
     test('shows validation error for invalid email format', async ({ page }) => {
         // Arrange
         const invalidEmail = 'kksdadasd';
-        await page.goto(LOGIN_URL);
+       
 
         // Act
+        await page.goto(LOGIN_URL);
         await submitLoginForm(page, { email: invalidEmail });
 
         // Assert
@@ -93,9 +95,10 @@ test.describe('Login', () => {
     test('shows validation error for invalid email format (variant 2)', async ({ page }) => {
         // Arrange
         const invalidEmail = 'ksoadkasodkaod';
-        await page.goto(LOGIN_URL);
+        
 
         // Act
+        await page.goto(LOGIN_URL);
         await submitLoginForm(page, { email: invalidEmail });
 
         // Assert
@@ -105,9 +108,10 @@ test.describe('Login', () => {
     test('shows validation error for invalid email format (variant 3)', async ({ page }) => {
         // Arrange
         const invalidEmail = 'ksoadkasodkaod';
-        await page.goto(LOGIN_URL);
+       
 
         // Act
+        await page.goto(LOGIN_URL);
         await submitLoginForm(page, { email: invalidEmail });
 
         // Assert
@@ -118,9 +122,10 @@ test.describe('Login', () => {
         // Arrange
         const email = requireEnv('TEST_EMAIL_SPOKO');
         const wrongPassword = '11';
-        await page.goto(LOGIN_URL);
+        
 
         // Act
+        await page.goto(LOGIN_URL);
         await submitLoginForm(page, { email, password: wrongPassword });
 
         // Assert
