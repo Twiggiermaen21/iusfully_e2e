@@ -2,7 +2,14 @@
   "name": "iusfully_e2e",
   "version": "1.0.0",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "npx playwright test",
+    "test:headed": "npx playwright test --headed",
+    "test:debug": "npx playwright test --debug",
+    "test:report": "npx playwright show-report",
+    "test:login": "npm run test tests/login.spec.ts",
+    "test:login:headed": "npm run test tests/login.spec.ts -- --headed"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",

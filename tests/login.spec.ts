@@ -1,13 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
+import { loginData } from '../test-data/login.data';
 
-
-function requireEnv(name: string): string {
-    const value = process.env[name];
-    if (!value) {
-        throw new Error(`Missing required environment variable: ${name}`);
-    }
-    return value;
-}
+const LOGIN_URL = 'https://iusfully.pl/login';
 
 /** Fills provided login fields and submits the login form. */
 async function submitLoginForm(
@@ -24,18 +18,14 @@ async function submitLoginForm(
 }
 
 test.describe('Login', () => {
-    
+
     test.beforeEach(async ({ page }) => {
-        // Navigate to the login page before all tests
-        await page.goto('/login');
+        await page.goto(LOGIN_URL);
     });
 
-    
     test('logs in successfully with valid credentials (gmail)', async ({ page }) => {
         // Arrange
-        const email = requireEnv('TEST_EMAIL_GMAIL');
-        const password = requireEnv('TEST_PASSWORD');
-      
+        const { email, password } = loginData.validGmailUser;
 
         // Act
         await submitLoginForm(page, { email, password });
@@ -47,9 +37,7 @@ test.describe('Login', () => {
 
     test('logs in successfully with valid credentials (spoko.pl)', async ({ page }) => {
         // Arrange
-        const email = requireEnv('TEST_EMAIL_SPOKO');
-        const password = requireEnv('TEST_PASSWORD');
-     
+        const { email, password } = loginData.validSpokoUser;
 
         // Act
         await submitLoginForm(page, { email, password });
@@ -61,8 +49,7 @@ test.describe('Login', () => {
 
     test('shows error for unregistered email and invalid password', async ({ page }) => {
         // Arrange
-        const email = requireEnv('TEST_EMAIL_INVALID');
-        const password = '01923013';
+        const { email, password } = loginData.unregisteredUser;
 
         // Act
         await submitLoginForm(page, { email, password });
@@ -73,8 +60,8 @@ test.describe('Login', () => {
 
     test('shows required field errors when email and password are empty', async ({ page }) => {
         // Arrange
+
         // Act
-    
         await submitLoginForm(page);
 
         // Assert
@@ -84,11 +71,10 @@ test.describe('Login', () => {
 
     test('shows validation error for invalid email format', async ({ page }) => {
         // Arrange
-        const invalidEmail = 'kksdadasd';
-       
+        const { email } = loginData.invalidEmailFormat;
 
         // Act
-        await submitLoginForm(page, { email: invalidEmail });
+        await submitLoginForm(page, { email });
 
         // Assert
         await expect(page.locator('#email-error')).toContainText('Podaj prawidłowy adres e-mail.');
@@ -96,11 +82,10 @@ test.describe('Login', () => {
 
     test('shows validation error for invalid email format (variant 2)', async ({ page }) => {
         // Arrange
-        const invalidEmail = 'ksoadkasodkaod';
-        
+        const { email } = loginData.invalidEmailFormatVariant;
 
         // Act
-        await submitLoginForm(page, { email: invalidEmail });
+        await submitLoginForm(page, { email });
 
         // Assert
         await expect(page.locator('#email-error')).toContainText('Podaj prawidłowy adres e-mail.');
@@ -108,10 +93,10 @@ test.describe('Login', () => {
 
     test('shows validation error for invalid email format (variant 3)', async ({ page }) => {
         // Arrange
-        const invalidEmail = 'ksoadkasodkaod';
-       
+        const { email } = loginData.invalidEmailFormatVariant;
+
         // Act
-        await submitLoginForm(page, { email: invalidEmail });
+        await submitLoginForm(page, { email });
 
         // Assert
         await expect(page.locator('#email-error')).toContainText('Podaj prawidłowy adres e-mail.');
@@ -119,12 +104,10 @@ test.describe('Login', () => {
 
     test('shows error for valid email with wrong password', async ({ page }) => {
         // Arrange
-        const email = requireEnv('TEST_EMAIL_SPOKO');
-        const wrongPassword = '11';
-        
+        const { email, password } = loginData.wrongPasswordUser;
 
         // Act
-        await submitLoginForm(page, { email, password: wrongPassword });
+        await submitLoginForm(page, { email, password });
 
         // Assert
         await expect(page.locator('#password-error')).toContainText(
