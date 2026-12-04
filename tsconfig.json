@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["playwright.config.ts", "tests/**/*.ts", "test-data/**/*.ts", "pages/**/*.ts", "helpers/**/*.ts"]
+  "include": ["playwright.config.ts", "tests/**/*.ts", "test-data/**/*.ts", "pages/**/*.ts", "helpers/**/*.ts", "tests/clauses/kalzule.delete.spec.ts"]
 }

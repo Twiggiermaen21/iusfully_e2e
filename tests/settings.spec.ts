@@ -4,8 +4,20 @@ import { LoginPage } from '../pages/login.page';
 import { SettingsPage } from '../pages/settings.page';
 import { loginData } from '../test-data/login.data';
 
-test.describe('Settings', () => {
-    test.describe.serial('Profile', () => {
+test.describe('Settings', {
+    tag: '@settings',
+    annotation: {
+        type: 'feature',
+        description: 'Account profile and password management on /ustawienia',
+    },
+}, () => {
+    test.describe.serial('Profile', {
+        tag: '@profile',
+        annotation: {
+            type: 'execution',
+            description: 'Serial suite: updates profile name and restores original values',
+        },
+    }, () => {
         let settingsPage: SettingsPage;
 
         test.beforeEach(async ({ page }) => {
@@ -14,7 +26,13 @@ test.describe('Settings', () => {
             await settingsPage.goto();
         });
 
-        test('updates profile name and displays updated name in sidebar', async () => {
+        test('updates profile name and displays updated name in sidebar', {
+            tag: ['@regression'],
+            annotation: {
+                type: 'scenario',
+                description: 'Saves updated first and last name and verifies sidebar reflects changes',
+            },
+        }, async () => {
             // Arrange
             const firstName = 'Kacper123';
             const lastName = 'Pudelko123';
@@ -30,7 +48,19 @@ test.describe('Settings', () => {
             await expect(settingsPage.sidebar).toContainText(`${firstName} ${lastName}`);
         });
 
-        test('updates profile name back to original values', async () => {
+        test('restores profile name back to original values', {
+            tag: ['@regression'],
+            annotation: [
+                {
+                    type: 'scenario',
+                    description: 'Reverts profile name back to Kacper Pudelko',
+                },
+                {
+                    type: 'cleanup',
+                    description: 'Restores shared account profile state after update test',
+                },
+            ],
+        }, async () => {
             // Arrange
             const firstName = 'Kacper';
             const lastName = 'Pudelko';
@@ -45,10 +75,22 @@ test.describe('Settings', () => {
         });
     });
 
-    test.describe.serial('Password reset', () => {
+    test.describe.serial('Password reset', {
+        tag: '@password',
+        annotation: {
+            type: 'execution',
+            description: 'Serial suite: changes password and restores original password',
+        },
+    }, () => {
         test.use({ storageState: { cookies: [], origins: [] } });
 
-        test('changes password, logs out, and logs in with new password', async ({ page }) => {
+        test('changes password, logs out, and logs in with new password', {
+            tag: ['@smoke', '@regression'],
+            annotation: {
+                type: 'scenario',
+                description: 'Changes password on /ustawienia, logs out, and signs in with new password',
+            },
+        }, async ({ page }) => {
             // Arrange
             const { email, currentPassword, newPassword } = loginData.passwordReset;
             const settingsPage = new SettingsPage(page);
@@ -62,7 +104,19 @@ test.describe('Settings', () => {
             await expect(page.locator('h1')).toContainText('Pulpit');
         });
 
-        test('restores original password and logs in using Enter key', async ({ page }) => {
+        test('restores original password and logs in using Enter key', {
+            tag: ['@regression'],
+            annotation: [
+                {
+                    type: 'scenario',
+                    description: 'Restores original password and submits login form using Enter key',
+                },
+                {
+                    type: 'cleanup',
+                    description: 'Restores original password for shared test account',
+                },
+            ],
+        }, async ({ page }) => {
             // Arrange
             const { email, currentPassword, newPassword } = loginData.passwordReset;
             const settingsPage = new SettingsPage(page);
