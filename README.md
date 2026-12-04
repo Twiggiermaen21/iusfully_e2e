@@ -47,6 +47,7 @@ Projekt testów automatycznych End-to-End (E2E) dla aplikacji webowej **iusfully
 | Komenda | Opis |
 | --- | --- |
 | `npx playwright test` | Uruchamia wszystkie testy w trybie bezokienkowym (headless). |
+| `npx playwright test --repeat-each=20` | Uruchamia wszystkie testy w trybie bezokienkowym (headless) powtórzone 20 razy. |
 | `npx playwright test tests/login.spec.ts` | Uruchamia testy tylko z wybranego pliku. |
 | `npx playwright test -g "valid credentials"` | Uruchamia tylko testy pasujące do podanej nazwy. |
 | `npx playwright test --headed` | Uruchamia testy z **widocznym oknem przeglądarki**. |

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { submitLoginForm } from '../helpers/auth';
+import { LoginPage } from '../pages/login.page';
 import { loginData } from '../test-data/login.data';
 
 /** Fills the profile name fields and saves changes. */
@@ -11,8 +11,9 @@ async function updateProfile(page: Page, firstName: string, lastName: string): P
 
 /** Logs in as the given user and navigates to the settings page. */
 async function loginAndOpenSettings(page: Page, email: string, password: string): Promise<void> {
-    await page.goto('/login');
-    await submitLoginForm(page, { email, password });
+    const loginPage = new LoginPage(page);
+    await loginPage.goto();
+    await loginPage.login({ email, password });
     await expect(page.locator('h1')).toContainText('Pulpit');
     await page.goto('/ustawienia');
 }
@@ -80,7 +81,7 @@ test.describe('Settings', () => {
 
             // Act
             await changePassword(page, currentPassword, newPassword);
-            await submitLoginForm(page, { email, password: newPassword });
+            await new LoginPage(page).login({ email, password: newPassword });
 
             // Assert
             await expect(page.locator('h1')).toContainText('Pulpit');
@@ -93,7 +94,7 @@ test.describe('Settings', () => {
 
             // Act
             await changePassword(page, newPassword, currentPassword);
-            await submitLoginForm(page, {
+            await new LoginPage(page).login({
                 email,
                 password: currentPassword,
                 submitWithEnter: true,
