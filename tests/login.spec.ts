@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/fixture';
 import { LoginPage } from '../pages/login.page';
 import { loginData } from '../test-data/login.data';
 
@@ -46,17 +46,6 @@ test.describe('Login', () => {
         await expect(page.getByRole('paragraph')).toContainText('Witaj, Kacper. Oto przegląd Twojej pracy.');
     });
 
-    test('shows error for unregistered email and invalid password @login @regression', async ({ page }) => {
-        // Arrange
-        const { email, password } = loginData.unregisteredUser;
-
-        // Act
-        await loginPage.login({ email, password });
-
-        // Assert
-        await expect(page.getByText('Podany e-mail lub hasło są')).toBeVisible();
-    });
-
     test('shows required field errors when email and password are empty ', { tag: ['@login', '@regression'] }, async () => {
         // Arrange
 
@@ -101,16 +90,31 @@ test.describe('Login', () => {
         await expect(loginPage.emailError).toContainText('Podaj prawidłowy adres e-mail.');
     });
 
-    test('shows error for valid email with wrong password', { tag: ['@login', '@regression'] }, async () => {
-        // Arrange
-        const { email, password } = loginData.wrongPasswordUser;
+    test.describe('Invalid credentials', () => {
+        test.use({ allowUnauthorizedConsoleError: true });
 
-        // Act
-        await loginPage.login({ email, password });
+        test('shows error for unregistered email and invalid password @login @regression', async ({ page }) => {
+            // Arrange
+            const { email, password } = loginData.unregisteredUser;
 
-        // Assert
-        await expect(loginPage.passwordError).toContainText(
-            'Podany e-mail lub hasło są nieprawidłowe. Sprawdź dane i spróbuj ponownie.',
-        );
+            // Act
+            await loginPage.login({ email, password });
+
+            // Assert
+            await expect(page.getByText('Podany e-mail lub hasło są')).toBeVisible();
+        });
+
+        test('shows error for valid email with wrong password', { tag: ['@login', '@regression'] }, async () => {
+            // Arrange
+            const { email, password } = loginData.wrongPasswordUser;
+
+            // Act
+            await loginPage.login({ email, password });
+
+            // Assert
+            await expect(loginPage.passwordError).toContainText(
+                'Podany e-mail lub hasło są nieprawidłowe. Sprawdź dane i spróbuj ponownie.',
+            );
+        });
     });
 });

@@ -1,4 +1,6 @@
-import { test, expect, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { test, expect } from '../helpers/fixture';
+import { loginAndOpen } from '../helpers/auth.helper';
 import { LoginPage } from '../pages/login.page';
 import { loginData } from '../test-data/login.data';
 
@@ -7,15 +9,6 @@ async function updateProfile(page: Page, firstName: string, lastName: string): P
     await page.getByRole('textbox', { name: 'Imię' }).fill(firstName);
     await page.getByRole('textbox', { name: 'Nazwisko' }).fill(lastName);
     await page.getByRole('button', { name: 'Zapisz zmiany' }).click();
-}
-
-/** Logs in as the given user and navigates to the settings page. */
-async function loginAndOpenSettings(page: Page, email: string, password: string): Promise<void> {
-    const loginPage = new LoginPage(page);
-    await loginPage.goto();
-    await loginPage.login({ email, password });
-    await expect(page.locator('h1')).toContainText('Pulpit');
-    await page.goto('/ustawienia');
 }
 
 /** Fills the password change form in settings and confirms logout. */
@@ -77,7 +70,7 @@ test.describe('Settings', () => {
         test('changes password, logs out, and logs in with new password', async ({ page }) => {
             // Arrange
             const { email, currentPassword, newPassword } = loginData.passwordReset;
-            await loginAndOpenSettings(page, email, currentPassword);
+            await loginAndOpen(page, email, currentPassword, '/ustawienia');
 
             // Act
             await changePassword(page, currentPassword, newPassword);
@@ -90,7 +83,7 @@ test.describe('Settings', () => {
         test('restores original password and logs in using Enter key', async ({ page }) => {
             // Arrange
             const { email, currentPassword, newPassword } = loginData.passwordReset;
-            await loginAndOpenSettings(page, email, newPassword);
+            await loginAndOpen(page, email, newPassword, '/ustawienia');
 
             // Act
             await changePassword(page, newPassword, currentPassword);

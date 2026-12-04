@@ -1,9 +1,17 @@
 import { test as base, expect } from '@playwright/test';
 
+export { expect };
+
+export interface FixtureOptions {
+    allowUnauthorizedConsoleError: boolean;
+}
+
 const errorTypes = ['console', 'response'] as const;
 
-export const test = base.extend({
-    page: async ({ page }, use) => {
+export const test = base.extend<FixtureOptions>({
+    allowUnauthorizedConsoleError: [false, { option: true }],
+
+    page: async ({ page, allowUnauthorizedConsoleError }, use) => {
         const errors: Record<(typeof errorTypes)[number], string[]> = {
             console: [],
             response: [],
@@ -19,11 +27,17 @@ export const test = base.extend({
 
         page.on('console', (msg) => {
             if (msg.type() === 'error') {
+                if (
+                    allowUnauthorizedConsoleError &&
+                    msg.text().includes('the server responded with a status of 401')
+                ) {
+                    return;
+                }
                 const message = `Console error: ${msg.text()}`;
                 console.error(message);
                 errors.console.push(message);
             }
-        }); 
+        });
 
         await use(page);
 

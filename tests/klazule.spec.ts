@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test } from '../helpers/fixture';
 
 test.describe('Klauzule', () => {
 
